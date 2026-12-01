@@ -40,7 +40,7 @@ def clean_and_lemmatize(text):
     return " ".join(lemmatized_tokens)
 
 # Load data
-df = pd.read_csv("reviewHotelJakarta.csv", encoding="latin-1")
+df = pd.read_csv("dataset/original/reviewHotelJakarta.csv", encoding="latin-1")
 df['cleaned_text'] = df['review'].apply(clean_and_lemmatize)
 df['label'] = df['rating'].map({
     1.0: 'Negative Review',

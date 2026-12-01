@@ -29,11 +29,11 @@ Evaluating guest feedback manually across hospitality venues is time-consuming a
 
 ## Data & Input Sources
 
-The dataset is stored locally in [reviewHotelJakarta.csv](reviewHotelJakarta.csv) and was collected via [web_scrapping_serp_api.ipynb](web_scrapping_serp_api.ipynb) using SerpAPI (`google_maps` and `google_maps_reviews` engines) targeting hotels in Jakarta with at least 200 total reviews. It comprises 210 English-language customer review records balanced evenly across 7 hotels (30 reviews per hotel) with zero missing values. During interactive inference in [streamlit/app.py](streamlit/app.py), user-submitted review text serves as the runtime input.
+The dataset is stored locally in [dataset/original/reviewHotelJakarta.csv](dataset/original/reviewHotelJakarta.csv) and was collected via [web_scrapping_serp_api.ipynb](web_scrapping_serp_api.ipynb) using SerpAPI (`google_maps` and `google_maps_reviews` engines) targeting hotels in Jakarta with at least 200 total reviews. It comprises 210 English-language customer review records balanced evenly across 7 hotels (30 reviews per hotel) with zero missing values. During interactive inference in [streamlit/app.py](streamlit/app.py), user-submitted review text serves as the runtime input.
 
 | Attribute | Description |
 | :--- | :--- |
-| Dataset / Input Source | Jakarta Hotel Google Maps Reviews (`reviewHotelJakarta.csv`) & Interactive Streamlit User Input |
+| Dataset / Input Source | Jakarta Hotel Google Maps Reviews (`dataset/original/reviewHotelJakarta.csv`) & Interactive Streamlit User Input |
 | Source | Scraped via SerpAPI Google Maps Reviews API ([web_scrapping_serp_api.ipynb](web_scrapping_serp_api.ipynb)) |
 | Format | CSV (`latin-1` encoding) for batch training/evaluation; raw UTF-8 string for live Streamlit inference |
 | Samples / Records | 210 reviews total across 7 Jakarta hotels (30 reviews per hotel; 147 train / 63 test split) |
@@ -102,7 +102,7 @@ The primary and sole trained predictive model is a Scikit-learn Support Vector C
 
 The repository implements an end-to-end workflow documented across Jupyter notebooks, Python scripts, and [the academic documentation PDF](doc/Yohanes%20Dimas%20Pratama%20-%20Dokumentasi%20Aplikasi%20%28A11.2021.13254%20-%20A11.4705%29.pdf):
 
-1. **Google Maps Review Scraping**: Query Jakarta hotels (>200 reviews) and extract 30 reviews per hotel across 7 properties into `reviewHotelJakarta.csv` via [web_scrapping_serp_api.ipynb](web_scrapping_serp_api.ipynb).
+1. **Google Maps Review Scraping**: Query Jakarta hotels (>200 reviews) and extract 30 reviews per hotel across 7 properties into `dataset/original/reviewHotelJakarta.csv` via [web_scrapping_serp_api.ipynb](web_scrapping_serp_api.ipynb).
 2. **Text Preprocessing & Labeling**: Clean review text, retain `'not'`, lemmatize with WordNet, and map 1–5 star ratings to binary sentiment labels in [sentiment_analysis_model.ipynb](sentiment_analysis_model.ipynb).
 3. **Train-Test Split & TF-IDF Fitting**: Partition data 70/30 (`random_state=0`) and fit `TfidfVectorizer(max_df=0.5, min_df=2)` on training text.
 4. **Model Training & Serialization**: Fit `SVC(kernel='linear', random_state=10)` on TF-IDF training vectors and export `(tfidf, classifier)` to `sentiment_analysis_model.pkl`.
@@ -115,7 +115,7 @@ The pipeline separates offline data collection, training, and evaluation from li
 
 ```mermaid
 flowchart LR
-    A["SerpAPI Google Maps<br/>(web_scrapping_serp_api.ipynb)"] --> B["reviewHotelJakarta.csv<br/>(210 Reviews, 7 Hotels)"]
+    A["SerpAPI Google Maps<br/>(web_scrapping_serp_api.ipynb)"] --> B["dataset/original/reviewHotelJakarta.csv<br/>(210 Reviews, 7 Hotels)"]
     B --> C["Text Cleaning & Lemmatization<br/>(Retain 'not' + WordNet)"]
     C --> D["70/30 Train-Test Split<br/>(147 Train / 63 Test)"]
     D --> E["TfidfVectorizer<br/>(max_df=0.5, min_df=2 -> 672 terms)"]
@@ -253,7 +253,7 @@ Frequency bar chart of the top 15 lemmatized tokens in 1- to 3-star reviews, whe
 
 ## Usage & Execution
 
-You can either launch the pre-trained Streamlit web application for interactive review prediction or run the training and visualization script against `reviewHotelJakarta.csv`.
+You can either launch the pre-trained Streamlit web application for interactive review prediction or run the training and visualization script against `dataset/original/reviewHotelJakarta.csv`.
 
 1. Launch the interactive Streamlit sentiment prediction app from the `streamlit/` directory (where `streamlit/sentiment_analysis_model.pkl` resides):
    ```bash
@@ -269,9 +269,9 @@ You can either launch the pre-trained Streamlit web application for interactive 
 
 ## Reproducibility & Execution
 
-Model training and test evaluation are deterministic given the repository's local dataset [reviewHotelJakarta.csv](reviewHotelJakarta.csv) and fixed random seeds, whereas live web scraping depends on external Google Maps API state.
+Model training and test evaluation are deterministic given the repository's local dataset [dataset/original/reviewHotelJakarta.csv](dataset/original/reviewHotelJakarta.csv) and fixed random seeds, whereas live web scraping depends on external Google Maps API state.
 
-1. **Deterministic Training & Split**: Running `python scripts/generate_visualizations.py` or executing all cells in [sentiment_analysis_model.ipynb](sentiment_analysis_model.ipynb) uses `train_test_split(..., test_size=0.3, random_state=0)` and `SVC(kernel='linear', random_state=10)`, reproducing the 82.54% test accuracy and exact confusion matrix on `reviewHotelJakarta.csv`.
+1. **Deterministic Training & Split**: Running `python scripts/generate_visualizations.py` or executing all cells in [sentiment_analysis_model.ipynb](sentiment_analysis_model.ipynb) uses `train_test_split(..., test_size=0.3, random_state=0)` and `SVC(kernel='linear', random_state=10)`, reproducing the 82.54% test accuracy and exact confusion matrix on `dataset/original/reviewHotelJakarta.csv`.
 2. **NLTK Corpora Dependency**: Both training and inference download `stopwords`, `wordnet`, and `omw-1.4` from NLTK; consistent lemmatization requires these corpora to be present.
 3. **Environment & Scraping Limitations**: The repository does not include a pinned `requirements.txt` lockfile, so pickle compatibility depends on matching Scikit-learn major/minor versions when deserializing `sentiment_analysis_model.pkl` (re-running `scripts/generate_visualizations.py` refreshes the `.pkl` file for your local Scikit-learn version). Re-running `web_scrapping_serp_api.ipynb` requires a valid SerpAPI key and will fetch updated live reviews rather than the 2023 snapshot.
 

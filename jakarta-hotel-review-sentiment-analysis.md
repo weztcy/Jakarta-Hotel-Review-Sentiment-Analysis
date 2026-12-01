@@ -65,7 +65,7 @@
     "inputShape": "N x 672 TF-IDF Unigram Features",
     "dataFormat": "CSV",
     "description": "Balanced 30-review samples per property across Hotel Gran Mahakam, Veranda Hotel at Pakubuwono, Sutasoma Hotel, The Dharmawangsa Jakarta, Hotel Monopoli, grandkemang Jakarta, and Park Regis Arion, mapped into 147 positive and 63 negative reviews.",
-    "provenanceNote": "Collected programmatically via SerpAPI Google Maps engine and archived in reviewHotelJakarta.csv with zero null entries."
+    "provenanceNote": "Collected programmatically via SerpAPI Google Maps engine and archived in dataset/original/reviewHotelJakarta.csv with zero null entries."
   },
   "mlFeaturesAndDataCharacteristics": {
     "spaceBadge": "Lexical TF-IDF Feature Space",
